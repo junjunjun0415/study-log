@@ -2,7 +2,16 @@
 
 学習時間を記録する小さなアプリです。ブラウザでもターミナルでも使えます。Python の標準ライブラリだけで動きます。
 
-## ブラウザで使う
+## 静的サイト版(GitHub Pages)
+
+`docs/index.html` は HTML / CSS / JavaScript だけで動く版です。Python もサーバーも要らず、ファイルをブラウザで開くだけで使えます。GitHub Pages で公開することもできます。
+
+- 記録はブラウザの localStorage に保存されます。別のブラウザや端末には引き継がれません。
+- 「ファイルに書き出す」で JSON に保存できます。形式は Python 版の `~/.study_log.json` と同じなので、書き出したファイルは `--file` で Python 版でも使えます。逆に、Python 版のファイルを「ファイルから読み込む」で取り込むこともできます。
+
+GitHub Pages で公開するには、リポジトリの Settings → Pages で「Deploy from a branch」を選び、ブランチを `main`、フォルダを `/docs` にします。
+
+## ブラウザで使う(Python 版)
 
 ```bash
 uv run python src/study_log_web.py
@@ -39,6 +48,7 @@ uv run pytest
 
 | ファイル | 内容 |
 | --- | --- |
+| `docs/index.html` | 静的サイト版(GitHub Pages 用) |
 | `src/study_log.py` | 記録の管理とターミナル版 |
 | `src/study_log_web.py` | ブラウザ版のサーバー |
 | `src/study_log.html` | ブラウザ版の画面 |
