@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学習記録</title>
+<style>
+  :root {
+    --bg: #f5f6fa; --card: #ffffff; --text: #1f2430; --muted: #6b7280;
+    --line: #e4e6ec; --accent: #4f6bed; --accent-soft: #eef1fe; --danger: #d33a3a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121419; --card: #1b1e25; --text: #e8eaf0; --muted: #9aa1ad;
+      --line: #2b2f39; --accent: #7d93ff; --accent-soft: #252b44; --danger: #f07171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; }
+  h1 { font-size: 1.5rem; margin: 0 0 18px; }
+  h2 { font-size: 1rem; margin: 0; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat .label { font-size: .8rem; color: var(--muted); }
+  .stat .value { font-size: 1.3rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  form { display: grid; grid-template-columns: 2fr 1fr 1.4fr; gap: 10px; }
+  form .memo { grid-column: 1 / 3; }
+  label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+  input, select, button { font: inherit; color: inherit; }
+  input, select {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg);
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .quick { display: flex; gap: 6px; margin-top: 6px; }
+  .quick button {
+    flex: 1; padding: 2px 0; font-size: .75rem; border: 1px solid var(--line); border-radius: 6px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .quick button:hover { border-color: var(--accent); color: var(--accent); }
+  .submit { align-self: end; }
+  .submit button {
+    width: 100%; padding: 9px; border: 0; border-radius: 8px; background: var(--accent);
+    color: #fff; font-weight: 600; cursor: pointer;
+  }
+  .submit button:disabled { opacity: .6; cursor: default; }
+  .message { min-height: 1.2em; margin: 8px 0 0; font-size: .85rem; color: var(--danger); }
+
+  .tabs { display: flex; background: var(--bg); border-radius: 8px; padding: 2px; }
+  .tabs button {
+    border: 0; background: transparent; padding: 4px 12px; border-radius: 6px;
+    font-size: .85rem; color: var(--muted); cursor: pointer;
+  }
+  .tabs button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+  .bar-row { display: grid; grid-template-columns: 7em 1fr 6.5em; align-items: center; gap: 10px; margin: 8px 0; }
+  .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { height: 10px; background: var(--bg); border-radius: 5px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 5px; }
+  .bar-row .time { text-align: right; font-size: .9rem; font-variant-numeric: tabular-nums; }
+  .total { text-align: right; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; }
+
+  .filter select { width: auto; padding: 4px 8px; font-size: .85rem; }
+  .day-head {
+    display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted);
+    margin: 14px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+  }
+  .day-head:first-child { margin-top: 0; }
+  .record { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .chip {
+    flex-shrink: 0; font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+    color: #fff;
+  }
+  .record .min { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .record .note { flex: 1; color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .record .del {
+    border: 0; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 1.1rem; line-height: 1; padding: 4px 6px; border-radius: 6px;
+  }
+  .record .del:hover { color: var(--danger); background: var(--bg); }
+  .empty { color: var(--muted); text-align: center; padding: 18px 0; margin: 0; }
+
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    form { grid-template-columns: 1fr 1fr; }
+    form .subject, form .memo { grid-column: 1 / -1; }
+    .submit { grid-column: 1 / -1; }
+    .bar-row { grid-template-columns: 5em 1fr 5.5em; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>学習記録</h1>
+
+  <section class="stats" aria-label="学習時間のまとめ">
+    <div class="stat"><div class="label">今日</div><div class="value" id="stat-today">-</div></div>
+    <div class="stat"><div class="label">今週</div><div class="value" id="stat-week">-</div></div>
+    <div class="stat"><div class="label">今月</div><div class="value" id="stat-month">-</div></div>
+    <div class="stat"><div class="label">連続学習</div><div class="value" id="stat-streak">-</div></div>
+  </section>
+
+  <section class="card">
+    <form id="form" autocomplete="off">
+      <div class="subject">
+        <label for="subject">科目</label>
+        <input id="subject" list="subjects" placeholder="例: 英語" required>
+        <datalist id="subjects"></datalist>
+      </div>
+      <div>
+        <label for="minutes">学習時間(分)</label>
+        <input id="minutes" type="number" min="1" step="1" placeholder="30" required>
+        <div class="quick">
+          <button type="button" data-add="15">+15</button>
+          <button type="button" data-add="30">+30</button>
+          <button type="button" data-add="60">+60</button>
+        </div>
+      </div>
+      <div>
+        <label for="day">日付</label>
+        <input id="day" type="date" required>
+      </div>
+      <div class="memo">
+        <label for="memo">メモ(任意)</label>
+        <input id="memo" placeholder="例: 単語100個">
+      </div>
+      <div class="submit"><button id="submit" type="submit">記録する</button></div>
+    </form>
+    <p class="message" id="message" role="alert"></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>科目別の合計</h2>
+      <div class="tabs" id="tabs">
+        <button type="button" data-period="week" aria-pressed="true">今週</button>
+        <button type="button" data-period="month" aria-pressed="false">今月</button>
+        <button type="button" data-period="all" aria-pressed="false">すべて</button>
+      </div>
+    </div>
+    <div id="summary"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>履歴</h2>
+      <div class="filter">
+        <select id="filter" aria-label="科目で絞り込む"><option value="">すべての科目</option></select>
+      </div>
+    </div>
+    <div id="history"></div>
+  </section>
+</main>
+
+<script>
+  const $ = (selector) => document.querySelector(selector);
+  const COLORS = ["#4f6bed", "#e07b39", "#2e9e68", "#c9488a", "#8a5cf6", "#b8921c", "#1a9bb0", "#d64d4d"];
+  const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+  let records = [];
+  let period = "week";
+
+  // ---- 表示用の小さな関数 ----
+  function formatMinutes(min) {
+    const h = Math.floor(min / 60), m = min % 60;
+    if (h && m) return `${h}時間${m}分`;
+    return h ? `${h}時間` : `${m}分`;
+  }
+  function ymd(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function parseYmd(text) {
+    const [y, m, d] = text.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function periodStart(p) {
+    const d = new Date();
+    if (p === "week") d.setDate(d.getDate() - (d.getDay() + 6) % 7); // 月曜始まり
+    else if (p === "month") d.setDate(1);
+    else if (p === "all") return "";
+    return ymd(d);
+  }
+  // 最初に記録した順に色を割り当てる(8科目までは必ず別の色になる)
+  let colorIndex = new Map();
+  function updateColors() {
+    colorIndex = new Map();
+    for (const r of [...records].sort((a, b) => a.id - b.id)) {
+      if (!colorIndex.has(r.subject)) colorIndex.set(r.subject, colorIndex.size);
+    }
+  }
+  const colorOf = (subject) => COLORS[(colorIndex.get(subject) ?? 0) % COLORS.length];
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  function dayLabel(text) {
+    const d = parseYmd(text);
+    const base = `${d.getMonth() + 1}月${d.getDate()}日(${WEEKDAYS[d.getDay()]})`;
+    const today = new Date();
+    const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+    if (text === ymd(today)) return `今日 ${base}`;
+    if (text === ymd(yesterday)) return `昨日 ${base}`;
+    return d.getFullYear() === today.getFullYear() ? base : `${d.getFullYear()}年${base}`;
+  }
+  const totalOf = (list) => list.reduce((sum, r) => sum + r.minutes, 0);
+
+  function streakDays() {
+    const days = new Set(records.map((r) => r.day));
+    const d = new Date();
+    if (!days.has(ymd(d))) d.setDate(d.getDate() - 1); // 今日がまだでも連続は途切れない
+    let n = 0;
+    while (days.has(ymd(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  // ---- 描画 ----
+  function renderStats() {
+    const today = ymd(new Date());
+    $("#stat-today").textContent = formatMinutes(totalOf(records.filter((r) => r.day === today)));
+    $("#stat-week").textContent = formatMinutes(totalOf(records.filter((r) => r.day >= periodStart("week"))));
+    $("#stat-month").textContent = formatMinutes(totalOf(records.filter((r) => r.day >= periodStart("month"))));
+    $("#stat-streak").textContent = `${streakDays()}日`;
+  }
+
+  function renderSubjects() {
+    const subjects = [...new Set(records.map((r) => r.subject))].sort((a, b) => a.localeCompare(b, "ja"));
+    $("#subjects").innerHTML = subjects.map((s) => `<option value="${escapeHtml(s)}">`).join("");
+    const filter = $("#filter");
+    const selected = filter.value;
+    filter.innerHTML = `<option value="">すべての科目</option>` +
+      subjects.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+    filter.value = subjects.includes(selected) ? selected : "";
+  }
+
+  function renderSummary() {
+    const since = periodStart(period);
+    const totals = {};
+    for (const r of records) {
+      if (r.day >= since) totals[r.subject] = (totals[r.subject] || 0) + r.minutes;
+    }
+    const rows = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) {
+      $("#summary").innerHTML = `<p class="empty">この期間の記録はありません</p>`;
+      return;
+    }
+    const top = rows[0][1];
+    $("#summary").innerHTML = rows.map(([subject, min]) => `
+      <div class="bar-row">
+        <span class="name" title="${escapeHtml(subject)}">${escapeHtml(subject)}</span>
+        <div class="bar-track"><div class="bar" style="width:${Math.max(2, min / top * 100)}%;background:${colorOf(subject)}"></div></div>
+        <span class="time">${formatMinutes(min)}</span>
+      </div>`).join("") +
+      `<div class="total">合計 ${formatMinutes(totalOf(rows.map(([, minutes]) => ({ minutes }))))}</div>`;
+  }
+
+  function renderHistory() {
+    const subject = $("#filter").value;
+    const list = records
+      .filter((r) => !subject || r.subject === subject)
+      .sort((a, b) => b.day.localeCompare(a.day) || b.id - a.id); // 新しい順
+    if (!list.length) {
+      $("#history").innerHTML = `<p class="empty">${records.length ? "該当する記録はありません" : "まだ記録がありません。上のフォームから記録してみましょう"}</p>`;
+      return;
+    }
+    let html = "";
+    let current = null;
+    for (const r of list) {
+      if (r.day !== current) {
+        current = r.day;
+        const dayTotal = totalOf(list.filter((x) => x.day === current));
+        html += `<div class="day-head"><span>${dayLabel(current)}</span><span>${formatMinutes(dayTotal)}</span></div>`;
+      }
+      html += `
+        <div class="record">
+          <span class="chip" style="background:${colorOf(r.subject)}">${escapeHtml(r.subject)}</span>
+          <span class="min">${formatMinutes(r.minutes)}</span>
+          <span class="note" title="${escapeHtml(r.memo)}">${escapeHtml(r.memo)}</span>
+          <button class="del" type="button" data-id="${r.id}" aria-label="削除">×</button>
+        </div>`;
+    }
+    $("#history").innerHTML = html;
+  }
+
+  function render() {
+    updateColors();
+    renderStats();
+    renderSubjects();
+    renderSummary();
+    renderHistory();
+  }
+
+  // ---- サーバーとのやりとり ----
+  async function api(method, path, body) {
+    let res;
+    try {
+      res = await fetch(path, {
+        method,
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      throw new Error("サーバーに接続できません。study_log_web.py が起動しているか確認してください");
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "エラーが発生しました");
+    return data;
+  }
+
+  async function load() {
+    try {
+      records = await api("GET", "/api/records");
+      render();
+    } catch (e) {
+      $("#message").textContent = e.message;
+    }
+  }
+
+  // ---- 操作 ----
+  $("#form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = $("#submit");
+    button.disabled = true;
+    $("#message").textContent = "";
+    try {
+      const record = await api("POST", "/api/records", {
+        subject: $("#subject").value,
+        minutes: Number($("#minutes").value),
+        day: $("#day").value,
+        memo: $("#memo").value,
+      });
+      records.push(record);
+      $("#minutes").value = "";
+      $("#memo").value = "";
+      render();
+      $("#minutes").focus();
+    } catch (e) {
+      $("#message").textContent = e.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  document.querySelectorAll("[data-add]").forEach((button) => {
+    button.addEventListener("click", () => {
+      $("#minutes").value = (Number($("#minutes").value) || 0) + Number(button.dataset.add);
+    });
+  });
+
+  $("#tabs").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-period]");
+    if (!button) return;
+    period = button.dataset.period;
+    document.querySelectorAll("#tabs button").forEach((b) => b.setAttribute("aria-pressed", b === button));
+    renderSummary();
+  });
+
+  $("#filter").addEventListener("change", renderHistory);
+
+  $("#history").addEventListener("click", async (event) => {
+    const button = event.target.closest(".del");
+    if (!button) return;
+    const record = records.find((r) => r.id === Number(button.dataset.id));
+    if (!record || !confirm(`${record.day} ${record.subject} ${formatMinutes(record.minutes)} を削除しますか?`)) return;
+    try {
+      await api("DELETE", `/api/records/${record.id}`);
+      records = records.filter((r) => r.id !== record.id);
+      render();
+    } catch (e) {
+      $("#message").textContent = e.message;
+    }
+  });
+
+  $("#day").value = ymd(new Date());
+  load();
+</script>
+</body>
+</html>
